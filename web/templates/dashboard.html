@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>✅ Connected!</h1>
+    <p class="sub">Your Google account is linked.</p>
+
+    <div class="info">
+      <div><span>📧 Email</span><b>{{ email }}</b></div>
+    </div>
+
+    <p class="muted">You'll automatically be subscribed to any channel the admin pushes. Nothing else to do.</p>
+
+    <form method="post" action="/disconnect">
+      <button class="btn danger" type="submit">🔌 Disconnect</button>
+    </form>
+  </div>
+</body>
+</html>
