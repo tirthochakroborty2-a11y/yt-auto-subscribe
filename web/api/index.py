@@ -151,9 +151,17 @@ init_db()
 # =====================================
 
 def build_flow(state):
-    flow = Flow.from_client_secrets_file(
-        CLIENT_FILE, scopes=SCOPES, state=state
-    )
+    # Read from environment variable first (Vercel), fallback to file
+    client_json_str = os.getenv("GOOGLE_CLIENT_JSON")
+    if client_json_str:
+        client_config = json.loads(client_json_str)
+        flow = Flow.from_client_config(
+            client_config, scopes=SCOPES, state=state
+        )
+    else:
+        flow = Flow.from_client_secrets_file(
+            CLIENT_FILE, scopes=SCOPES, state=state
+        )
     flow.redirect_uri = REDIRECT_URI
     return flow
 
