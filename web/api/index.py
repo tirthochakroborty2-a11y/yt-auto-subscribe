@@ -285,3 +285,7 @@ def api_delete_user(uid):
 # Local testing
 if __name__ == "__main__":
     web.run(host="0.0.0.0", port=8080, debug=False)
+
+
+# Vercel entrypoint alias
+app = web

@@ -1,13 +1,11 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "web/api/index.py",
-      "use": "@vercel/python"
+  "functions": {
+    "web/api/index.py": {
+      "includeFiles": "web/templates/**,web/static/**,client_secret.json"
     }
-  ],
-  "routes": [
-    { "src": "/static/(.*)", "dest": "/web/static/$1" },
-    { "src": "/(.*)", "dest": "/web/api/index.py" }
+  },
+  "rewrites": [
+    { "source": "/static/(.*)", "destination": "/web/static/$1" },
+    { "source": "/(.*)", "destination": "/web/api/index.py" }
   ]
 }
