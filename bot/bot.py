@@ -16,6 +16,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from urllib.parse import urlparse
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 load_dotenv()
 
@@ -319,7 +320,28 @@ async def self_ping(app):
         except Exception as e:
             print("self-ping error:", e)
 
+
+# =====================================
+# DUMMY WEB SERVER (for Render Free Tier)
+# =====================================
+class DummyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is alive!")
+
+    def log_message(self, format, *args):
+        pass # Prevent spamming logs
+
+def run_dummy_server():
+    port = int(os.environ.get("PORT", 8080))
+    server = HTTPServer(("0.0.0.0", port), DummyHandler)
+    server.serve_forever()
+
 def main():
+    import threading
+    threading.Thread(target=run_dummy_server, daemon=True).start()
+    
     if not BOT_TOKEN:
         raise ValueError("BOT_TOKEN missing")
     if not ADMIN_ID:
