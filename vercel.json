@@ -1,11 +1,7 @@
 {
   "functions": {
     "web/api/index.py": {
-      "includeFiles": "web/templates/**,web/static/**,client_secret.json"
+      "includeFiles": "web/templates/**,web/static/**"
     }
-  },
-  "rewrites": [
-    { "source": "/static/(.*)", "destination": "/web/static/$1" },
-    { "source": "/(.*)", "destination": "/web/api/index.py" }
-  ]
+  }
 }
