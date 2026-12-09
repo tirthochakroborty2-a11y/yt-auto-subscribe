@@ -1,0 +1,8 @@
+[project]
+name = "yt-auto-subscribe"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.vercel]
+entrypoint = "web.api.index:app"
