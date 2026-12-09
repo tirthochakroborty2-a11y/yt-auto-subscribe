@@ -179,9 +179,15 @@ def decode_id_token(id_token):
 @web.route("/")
 @web.route("/api")
 def home():
-    return render_template("index.html",
-                           count=count_users(),
-                           connected=session.get("email"))
+    import traceback
+    try:
+        c = count_users()
+        return render_template("index.html",
+                               count=c,
+                               connected=session.get("email"))
+    except Exception as e:
+        # Vercel-এ আসল error দেখার জন্য
+        return f"<h2>Error Details:</h2><pre>{traceback.format_exc()}</pre>", 500
 
 
 @web.route("/login")
