@@ -1,0 +1,7 @@
+python-dotenv
+python-telegram-bot>=21
+google-auth-oauthlib
+google-auth
+google-api-python-client
+requests
+aiohttp
