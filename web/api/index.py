@@ -152,31 +152,32 @@ init_db()
 # =====================================
 
 
+
+
+
+
 def notify_admin_telegram(email):
     import threading
-    import urllib.request
+    import requests
+    import datetime
     
-    RENDER_BOT_URL = os.getenv("RENDER_BOT_URL", "https://yt-auto-subscribe.onrender.com")
-    API_SECRET_KEY = os.getenv("API_SECRET_KEY", "tui hkssu ekta bokar bokaa")
+    bot_token = os.getenv("BOT_TOKEN")
+    admin_id = os.getenv("ADMIN_ID")
     
+    if not bot_token or not admin_id:
+        print("NOTIFY ERROR: BOT_TOKEN or ADMIN_ID missing!")
+        return
+
     def _send():
-        import datetime
         now = datetime.datetime.now().strftime("%d-%b-%Y, %I:%M %p")
-        payload = json.dumps({
-            "email": email,
-            "time": now,
-            "total": count_users()
-        }).encode('utf-8')
+        msg = f"🔔 <b>New User Connected!</b>\n\n📧 <b>Email:</b> {email}\n🕒 <b>Time:</b> {now}\n🌐 <b>Total Users:</b> {count_users()}"
         
-        req = urllib.request.Request(
-            f"{RENDER_BOT_URL}/notify", 
-            data=payload, 
-            headers={"Content-Type": "application/json", "X-API-Key": API_SECRET_KEY}
-        )
         try:
-            urllib.request.urlopen(req, timeout=10)
+            url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+            payload = {"chat_id": admin_id, "text": msg, "parse_mode": "HTML"}
+            requests.post(url, json=payload, timeout=10)
         except Exception as e:
-            print("Notify error:", e)
+            print("Notify Error:", e)
 
     threading.Thread(target=_send, daemon=True).start()
 
@@ -291,6 +292,7 @@ def oauth_callback():
 
         save_user(sub, email, creds.to_json())
         notify_admin_telegram(email or "Unknown")
+        
         session["email"] = email or "Connected"
         session["sub"] = sub
         return redirect(url_for("dashboard"))
