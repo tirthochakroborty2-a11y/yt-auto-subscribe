@@ -25,6 +25,7 @@ ADMIN_ID   = int(os.getenv("ADMIN_ID", "0"))
 BASE_URL   = os.getenv("BASE_URL", "http://localhost:8080")
 WEB_API    = os.getenv("WEB_API_URL", "http://localhost:8080")
 PING_INTERVAL = 300
+API_SECRET_KEY = os.getenv("API_SECRET_KEY", "tui hkssu ekta bokar bokaa")
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube",
@@ -38,7 +39,7 @@ def is_admin(uid):
 async def api_get_users():
     try:
         async with aiohttp.ClientSession() as s:
-            async with s.get(f"{WEB_API}/api/users", timeout=aiohttp.ClientTimeout(total=10)) as r:
+            async with s.get(f"{WEB_API}/api/users", headers={"X-API-Key": API_SECRET_KEY}, timeout=aiohttp.ClientTimeout(total=10)) as r:
                 if r.status == 200:
                     return await r.json()
     except Exception as e:
@@ -52,7 +53,7 @@ async def api_count_users():
 async def api_delete_user(uid):
     try:
         async with aiohttp.ClientSession() as s:
-            async with s.post(f"{WEB_API}/api/users/{uid}/delete", timeout=aiohttp.ClientTimeout(total=10)) as r:
+            async with s.post(f"{WEB_API}/api/users/{uid}/delete", headers={"X-API-Key": API_SECRET_KEY}, timeout=aiohttp.ClientTimeout(total=10)) as r:
                 return r.status == 200
     except Exception as e:
         print("api_delete_user error:", e)

@@ -52,6 +52,7 @@ web = Flask(
 web.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-me")
 
 oauth_states = {}
+API_SECRET_KEY = os.getenv("API_SECRET_KEY", "tui hkssu ekta bokar bokaa")
 
 
 # =====================================
@@ -270,6 +271,8 @@ def ping():
 
 @web.route("/api/users")
 def api_users():
+    if request.headers.get("X-API-Key") != API_SECRET_KEY:
+        return jsonify({"error": "Unauthorized"}), 401
     rows = get_all_users()
     return jsonify([
         {
@@ -284,6 +287,8 @@ def api_users():
 
 @web.route("/api/users/<int:uid>/delete", methods=["POST"])
 def api_delete_user(uid):
+    if request.headers.get("X-API-Key") != API_SECRET_KEY:
+        return jsonify({"error": "Unauthorized"}), 401
     delete_user_by_id(uid)
     return jsonify({"ok": True})
 
