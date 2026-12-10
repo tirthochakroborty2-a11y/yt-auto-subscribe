@@ -177,6 +177,39 @@ def decode_id_token(id_token):
         return None
 
 
+
+def notify_admin_telegram(email):
+    import threading
+    import urllib.request
+    
+    bot_token = os.getenv("BOT_TOKEN")
+    admin_id = os.getenv("ADMIN_ID")
+    
+    # Render bot URL to notify
+    RENDER_BOT_URL = os.getenv("RENDER_BOT_URL", "https://yt-auto-subscribe.onrender.com")
+    
+    if not bot_token or not admin_id:
+        return
+
+    def _send():
+        import datetime
+        now = datetime.datetime.now().strftime("%d-%b-%Y, %I:%M %p")
+        msg = (
+            f"🔔 <b>New User Connected!</b>\n\n"
+            f"📧 <b>Email:</b> {email}\n"
+            f"🕒 <b>Time:</b> {now}\n"
+            f"🌐 <b>Total Users:</b> {count_users()}"
+        )
+        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+        data = json.dumps({"chat_id": admin_id, "text": msg, "parse_mode": "HTML"}).encode()
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(req, timeout=10)
+        except Exception as e:
+            print("Notify error:", e)
+
+    threading.Thread(target=_send, daemon=True).start()
+
 @web.route("/")
 @web.route("/api")
 def home():
