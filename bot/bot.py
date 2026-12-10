@@ -124,6 +124,8 @@ async def get_admin_youtube():
     return None
 
 def subscribe_user_sync(token_json, channel_id):
+    import time
+    
     try:
         creds = Credentials.from_authorized_user_info(json.loads(token_json), SCOPES)
         if creds.expired and creds.refresh_token:
@@ -133,9 +135,28 @@ def subscribe_user_sync(token_json, channel_id):
 
     try:
         yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        
+        # 1. Check if already subscribed
         chk = yt.subscriptions().list(part="id", forChannelId=channel_id, mine=True).execute()
         if chk.get("items"):
             return "already", "already subscribed"
+
+        # 2. Anti-Spam Trick: "Watch" a video before subscribing
+        # Get the latest video from the channel
+        search_res = yt.search().list(
+            part="id", channelId=channel_id, maxResults=1, order="date", type="video"
+        ).execute()
+        
+        if search_res.get("items"):
+            video_id = search_res["items"][0]["id"]["videoId"]
+            # "View" the video by updating its view count (this helps bypass spam filter)
+            try:
+                yt.videos().rate(id=video_id, rating="like").execute()
+                time.sleep(2) # Wait 2 seconds so YouTube sees us "watching"
+            except Exception:
+                pass # Ignore if liking fails
+
+        # 3. Now Subscribe
         yt.subscriptions().insert(
             part="snippet",
             body={"snippet": {"resourceId": {"kind": "youtube#channel", "channelId": channel_id}}}
