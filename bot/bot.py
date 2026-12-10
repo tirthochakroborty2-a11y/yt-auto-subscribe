@@ -361,6 +361,39 @@ class DummyHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b"Bot is alive!")
 
+    def do_POST(self):
+        if self.path == "/new-user":
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length)
+            try:
+                data = json.loads(post_data)
+                email = data.get("email", "Unknown")
+                time_str = data.get("time", "Unknown")
+                
+                # Send telegram message
+                import urllib.request
+                msg = (
+                    f"🔔 <b>New User Connected!</b>\n\n"
+                    f"📧 <b>Email:</b> {email}\n"
+                    f"🕒 <b>Time:</b> {time_str}"
+                )
+                url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+                payload = json.dumps({"chat_id": ADMIN_ID, "text": msg, "parse_mode": "HTML"}).encode()
+                req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+                urllib.request.urlopen(req, timeout=10)
+                
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"OK")
+            except Exception as e:
+                print("Handler error:", e)
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(b"Error")
+        else:
+            self.send_response(404)
+            self.end_headers()
+
     def log_message(self, format, *args):
         pass # Prevent spamming logs
 
