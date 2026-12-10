@@ -310,6 +310,7 @@ async def mass_subscribe_handler(update: Update, context: ContextTypes.DEFAULT_T
     already_emails = []
     for u in users:
         st, msg = await subscribe_user(u["token_json"], ch_id)
+        await asyncio.sleep(2)  # 2 second gap between each user to avoid YouTube spam filter
         if st == "ok":
             ok += 1
             ok_emails.append(u["email"] or f"#{u['id']}")
