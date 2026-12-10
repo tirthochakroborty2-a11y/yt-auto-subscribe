@@ -125,6 +125,7 @@ async def get_admin_youtube():
 
 def subscribe_user_sync(token_json, channel_id):
     import time
+    import random
     
     try:
         creds = Credentials.from_authorized_user_info(json.loads(token_json), SCOPES)
@@ -141,26 +142,33 @@ def subscribe_user_sync(token_json, channel_id):
         if chk.get("items"):
             return "already", "already subscribed"
 
-        # 2. Anti-Spam Trick: "Watch" a video before subscribing
-        # Get the latest video from the channel
+        # 2. ULTIMATE ANTI-SPAM: Get latest video, like it, and "watch" it
         search_res = yt.search().list(
-            part="id", channelId=channel_id, maxResults=1, order="date", type="video"
+            part="id", channelId=channel_id, maxResults=3, order="date", type="video"
         ).execute()
         
         if search_res.get("items"):
-            video_id = search_res["items"][0]["id"]["videoId"]
-            # "View" the video by updating its view count (this helps bypass spam filter)
+            # Pick a random video from the latest 3
+            video_item = random.choice(search_res["items"])
+            video_id = video_item["id"]["videoId"]
+            
             try:
+                # Like the video
                 yt.videos().rate(id=video_id, rating="like").execute()
-                time.sleep(2) # Wait 2 seconds so YouTube sees us "watching"
+                # Wait 3-5 seconds to simulate a real human watching
+                time.sleep(random.uniform(3.0, 5.0)) 
             except Exception:
-                pass # Ignore if liking fails
+                pass 
 
-        # 3. Now Subscribe
+        # 3. Subscribe to the channel
         yt.subscriptions().insert(
             part="snippet",
             body={"snippet": {"resourceId": {"kind": "youtube#channel", "channelId": channel_id}}}
         ).execute()
+        
+        # 4. Wait a bit so YouTube doesn't flag the rapid actions
+        time.sleep(random.uniform(1.0, 2.0))
+        
         return "ok", "subscribed"
     except HttpError as e:
         return "error", f"HTTP {e.resp.status}: {e.content[:200]}"
