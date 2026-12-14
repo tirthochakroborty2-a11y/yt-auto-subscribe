@@ -354,6 +354,104 @@ def api_delete_user(uid):
 
 
 # Local testing
+
+
+# =====================================
+# LEGAL PAGES (for Google quota form)
+# =====================================
+
+@web.route("/privacy")
+def privacy_policy():
+    return """
+<!DOCTYPE html>
+<html>
+<head>
+<title>Privacy Policy - YT Auto Subscribe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; color: #333; }
+  h1, h2 { color: #1e293b; }
+  a { color: #3b82f6; }
+</style>
+</head>
+<body>
+<h1>Privacy Policy</h1>
+<p><strong>Last updated:</strong> December 2026</p>
+
+<h2>1. What We Do</h2>
+<p>YT Auto Subscribe is a service that allows users to voluntarily connect their Google account to have YouTube channels subscribed on their behalf by an administrator.</p>
+
+<h2>2. What Data We Access</h2>
+<p>When you sign in with Google, we request only the following permission:</p>
+<ul>
+  <li><strong>YouTube scope</strong> (<code>https://www.googleapis.com/auth/youtube</code>) — to subscribe you to channels chosen by the administrator.</li>
+  <li><strong>Email address</strong> — to identify your account in our system.</li>
+</ul>
+
+<h2>3. What We Do NOT Do</h2>
+<ul>
+  <li>We do NOT read, edit, or delete your videos or playlists.</li>
+  <li>We do NOT access your Gmail, Google Drive, Google Photos, or any other Google service.</li>
+  <li>We do NOT change your password or account settings.</li>
+  <li>We do NOT share your data with third parties.</li>
+</ul>
+
+<h2>4. Data Storage</h2>
+<p>Your email address and OAuth refresh token are stored securely in our Turso cloud database. The token is used only to perform the YouTube subscription actions you have opted into.</p>
+
+<h2>5. How to Disconnect</h2>
+<p>You can disconnect your account at any time by clicking the "Disconnect" button on your dashboard, or by revoking access directly in your Google account at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>6. Contact</h2>
+<p>For questions about this policy, contact: <strong>tirthochakroborty2@gmail.com</strong></p>
+</body>
+</html>
+"""
+
+
+@web.route("/terms")
+def terms_of_service():
+    return """
+<!DOCTYPE html>
+<html>
+<head>
+<title>Terms of Service - YT Auto Subscribe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; color: #333; }
+  h1, h2 { color: #1e293b; }
+</style>
+</head>
+<body>
+<h1>Terms of Service</h1>
+<p><strong>Last updated:</strong> December 2026</p>
+
+<h2>1. Acceptance</h2>
+<p>By using YT Auto Subscribe, you agree to these terms.</p>
+
+<h2>2. Service Description</h2>
+<p>YT Auto Subscribe is a free service that lets users connect their Google account so that an administrator can subscribe them to YouTube channels they approve.</p>
+
+<h2>3. User Responsibilities</h2>
+<ul>
+  <li>You must own the Google account you connect.</li>
+  <li>You may disconnect at any time.</li>
+  <li>Do not use the service for spam or fraudulent activity.</li>
+</ul>
+
+<h2>4. Service Availability</h2>
+<p>The service is provided "as is" without warranties. We are not responsible for any YouTube account issues caused by Google's own policies.</p>
+
+<h2>5. Termination</h2>
+<p>We reserve the right to remove any user at any time if abuse is detected.</p>
+
+<h2>6. Contact</h2>
+<p>Questions: <strong>tirthochakroborty2@gmail.com</strong></p>
+</body>
+</html>
+"""
+
+
 if __name__ == "__main__":
     web.run(host="0.0.0.0", port=8080, debug=False)
 
